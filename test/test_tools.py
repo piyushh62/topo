@@ -478,6 +478,15 @@ class Tools(unittest.TestCase):
 class DepthCheck(unittest.TestCase):
     """depthcheck.py: the public definitions a map is expected to box, in each language it reads."""
 
+    def test_mapping_help_shows_literal_percentages(self):
+        for script, threshold in (("depthcheck.py", "65% of"), ("finish.py", "98% or more")):
+            with self.subTest(script=script):
+                result = tool(script, "--help")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(threshold, result.stdout)
+                self.assertIn("--repo", result.stdout)
+                self.assertNotIn("%%", result.stdout)
+
     def test_php_public_definitions(self):
         sys.path.insert(0, PIPE)
         import depthcheck
